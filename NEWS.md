@@ -1,3 +1,25 @@
+## Version 1.2.0 December 5, 2026
+
+This update adds model formulas and alternative distance estimators to `scDist()`.
+
+**New functionality:**
+
+* The `design` argument can be used to specify fixed and random effects with a
+model formula.
+* The `method` argument allows users to choose between the original empirical
+Bayes estimator (`"EB_fdr"`), alternative shrinkage settings (`"EB_shrink"`), and a
+variance-corrected distance estimate with an approximate Wald interval (`"debias"`).
+
+**Changes to existing functionality:**
+
+* The `featureImportance` function now supports custom model formulas and models
+without random effects.
+* The variance estimate for the squared distance is corrected and constrained to
+be nonnegative.
+* The README demo now shows the estimated and true simulated distances together.
+* This update also adds regression tests, completes dependency and license
+declarations, and adds missing documentation.
+
 ## Version 1.1.5 November 10, 2025
 
 This update completes the code for `condition_v_celltype_distance()` based on Issue #11. 

@@ -10,13 +10,15 @@ single-cell RNA-seq data}
 scDist(
   normalized_counts,
   meta.data,
-  fixed.effects,
+  fixed.effects = NULL,
   random.effects = c(),
   clusters,
   d = 20,
   truncate = FALSE,
   min.count.per.cell = 20,
-  weights = NULL
+  weights = NULL,
+  method = c("EB_fdr", "EB_shrink", "debias"),
+  design = NULL
 )
 }
 \arguments{
@@ -27,7 +29,8 @@ on columns}
 \item{meta.data}{A data frame containing meta data for each cell.}
 
 \item{fixed.effects}{The columns in meta.data corresponding to the fixed effects. In
-a typical case, this would be the condition of interest.}
+a typical case, this would be the condition of interest. May be omitted when
+\code{design} is supplied.}
 
 \item{random.effects}{The columns in meta.data corresponding to the random effects.
 In a typical use case this would be the column containing patient ID.}
@@ -36,12 +39,27 @@ In a typical use case this would be the column containing patient ID.}
 
 \item{d}{The number of PCs to use.}
 
-\item{truncate}{Whether or not to round negative distances to 0.}
+\item{truncate}{Whether to truncate the stored squared-distance estimate
+\code{vals[[cluster]]$D.hat} at zero. The reported \code{debias} distance
+always truncates at zero, and its interval uses the untruncated estimate.}
 
 \item{min.count.per.cell}{The minimum number of cells per cluster to perform the estimation.}
 
 \item{weights}{An optional vector of length equal to the number of genes specifying the weight
 to place on each gene in the distance estimate.}
+
+\item{method}{Distance estimator: \code{"EB_fdr"} (default) uses the original
+ASH settings; \code{"EB_shrink"} uses \code{ashr::ash(method = "shrink")};
+\code{"debias"} uses the square root of the nonnegative, variance-corrected
+squared-distance estimate and an approximate 95\% Wald interval.}
+
+\item{design}{Optional model formula, such as
+\code{~ condition + age + (1 | patient)} or
+\code{y ~ condition * age + (1 + age | patient)}. The response must be
+\code{y} (the current PC score) or omitted. All predictor variables must be
+columns in \code{meta.data}; transformations and interactions are supported.
+Specify either \code{design} or \code{fixed.effects}/\code{random.effects}.
+Formulas using \code{.} are not supported.}
 }
 \value{
 A list with components
@@ -51,6 +69,14 @@ type, estimated distance, and other statistics such as p-value.
 \item \code{vals} For each cell type a list of more detailed
 information (such as raw data) and coefficients for each PC are
 included.
+\item \code{method} - The selected distance estimator. In each entry of
+\code{vals}, \code{D.est}, \code{D.lb}, and \code{D.ub} contain its estimate
+and interval; \code{D.interval.status} describes the interval. Posterior fields
+\code{D.post.med}, \code{D.post.lb}, and \code{D.post.ub} are \code{NA} for
+\code{debias}. \code{D.hat.raw} is the untruncated squared estimate, and
+\code{D.var} and \code{D.se} describe its approximate variance and standard error.
+\item \code{design} - The model formula with response \code{y}. Each entry of
+\code{vals} includes \code{coefficient}, the fixed-effect coefficient used.
 }
 }
 \description{
@@ -58,6 +84,25 @@ Estimate the distance between
 condition means in gene expression space.
 
 DESCRIPTION
+}
+\details{
+The EB methods report equal-tailed posterior credible intervals.
+The \code{debias} method constructs a Wald interval on the squared-distance
+scale, intersects it with the nonnegative range, and takes square roots of
+the endpoints. It assumes independent Gaussian coefficient estimates with
+known standard errors and a fixed projection. Coverage is approximate when
+PCs and standard errors are estimated, particularly near zero. Its variance
+estimate is \eqn{\sum_k [4\max(\hat{\theta}_k^2-s_k^2,0)s_k^2+2s_k^4]},
+which is nonnegative. Zero or nonfinite variance estimates or empty
+intersections produce \code{NA} interval bounds
+and a warning. The hypothesis-test procedure is the same for all methods.
+For either formula interface, the distance and test concern the first
+non-intercept coefficient in the fixed-effects model matrix, not an omnibus
+comparison of all coefficients. For a multi-level factor this is its first
+contrast; with interactions, main effects are conditional on the other
+predictors being zero or at their reference levels. Models must have an
+estimable non-intercept coefficient and a full-rank fixed-effects design.
+Custom designs require complete predictor data.
 }
 \author{
 Phillip B. Nicol <philnicol740@gmail.com>

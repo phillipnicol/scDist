@@ -1,4 +1,17 @@
 
+#' Gene contributions to a perturbation component
+#'
+#' Fit the scDist model to each gene and combine the estimated effect with
+#' the absolute loading for a selected principal component.
+#'
+#' @param expr Normalized expression matrix with genes in rows and cells in columns.
+#' @param meta.data Cell metadata in the same order as the columns of \code{expr},
+#' containing a \code{cell_type} column.
+#' @param scd A fitted object returned by \code{scDist()}.
+#' @param cluster Cell-type name to analyze.
+#' @param component Principal component index.
+#' @return A list containing \code{FI}, the gene contribution scores;
+#' \code{plot}, a ggplot object; and \code{pval}, unadjusted gene-level p-values.
 #' @export
 featureImportance <- function(expr,
                               meta.data,
@@ -13,9 +26,13 @@ featureImportance <- function(expr,
   diffexpr <- vapply(1:nrow(expr),FUN.VALUE=numeric(2),function(i) {
     print(i)
     data.sub$y <- expr[i,]
-    fit <- lmerTest::lmer(formula=scd$design,
-                data=data.sub)
-    c(fit@beta[2], summary(fit)$coefficients[2,5])
+    mixed <- length(reformulas::findbars(scd$design)) > 0L
+    fit <- if(mixed) lmerTest::lmer(formula=scd$design, data=data.sub) else
+      lm(formula=scd$design, data=data.sub)
+    coefficients <- summary(fit)$coefficients
+    target <- scd$vals[[cluster]]$coefficient
+    if(is.null(target)) target <- setdiff(rownames(coefficients), "(Intercept)")[1]
+    c(coefficients[target, 1], coefficients[target, if(mixed) 5 else 4])
   })
 
   expr_diff <- diffexpr[1,]

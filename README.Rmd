@@ -1,6 +1,6 @@
 ---
 title: "scDist: Robust identification of perturbed cell types in single-cell RNA-seq data"
-author: "R package version 1.1.5"
+author: "R package version 1.2.0"
 output: github_document
 ---
 
@@ -50,8 +50,23 @@ Now we apply scDist:
 ```{r}
 out <- scDist(sim$Y,sim$meta.data,fixed.effects = "response",
               random.effects="patient",
-              clusters="clusters")
+              clusters="clusters",
+              method = "debias")
 ```
+
+The default, `method="EB_fdr"`, implements the empirical Bayes shrinkage of coefficients described in the manuscript. The alternative, `method="debias"`, provides a variance-corrected distance estimate. Exploratory simulations suggest that it can improve distance estimation in some settings with few biological replicates.
+
+Alternatively, specify the model directly with `design`, omitting
+`fixed.effects` and `random.effects`:
+
+```{r design-example, eval=FALSE}
+out <- scDist(sim$Y, sim$meta.data, clusters = "clusters",
+              design = ~ response + (1 | patient), method = "debias")
+```
+
+In this case, the first non-intercept fixed-effect
+coefficient defines the distance and test; inspect
+`out$vals[["a"]]$coefficient` to see its name.
 
 The results data frame gives a summary of the estimated distance and uncertainty for each cell type 
 
@@ -66,11 +81,22 @@ names(sim$D.true) <- letters[1:length(sim$D.true)]
 sim$D.true
 ```
 
-
-We can also plot the results
+We can also plot the estimates and intervals, with the true distances shown as
+blue diamonds:
 
 ```{r}
-DistPlot(out)
+true_distances <- data.frame(
+  cell_type = names(sim$D.true),
+  dist = unname(sim$D.true)
+)
+
+DistPlot(out) +
+  ggplot2::geom_point(
+    data = true_distances,
+    mapping = ggplot2::aes(x = cell_type, y = dist),
+    inherit.aes = FALSE, color = "blue", shape = 18, size = 3
+  ) +
+  ggplot2::labs(caption = "Red circles: estimates; blue diamonds: true distances.")
 ```
 
 To get a plot of genes that are associated with the perturbation use `distGenes`:

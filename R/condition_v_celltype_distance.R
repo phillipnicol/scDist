@@ -15,7 +15,7 @@
 #' @param clusters The column containing the cell-type annotation.
 #' @param d The number of PCs to use.
 #' @param truncate Whether or not to round negative distances to 0.
-#' @param min.counts.per.cell The minimum number of cells per cluster to perform the estimation.
+#' @param min.count.per.cell The minimum number of cells per cluster to perform the estimation.
 #' @param weights An optional vector of length equal to the number of genes specifying the weight
 #' to place on each gene in the distance estimate.
 #'
@@ -36,8 +36,6 @@ condition_v_celltype_distance <- function(normalized_counts,
                                           truncate=FALSE,
                                           min.count.per.cell=20,
                                           weights=NULL) {
-  require(tidyverse)
-
   out.full <- scDist(normalized_counts=normalized_counts,
                      meta.data = meta.data,
                      fixed.effects = fixed.effects,
@@ -85,11 +83,11 @@ condition_v_celltype_distance <- function(normalized_counts,
 
   df <- reshape2::melt(D2)
 
-  df.sub <- df |> filter(value > 10^{-10}) |>
-    filter(Var1 != "condition") |>
-    filter(Var2 != "condition")
+  df.sub <- df |> dplyr::filter(value > 10^{-10}) |>
+    dplyr::filter(Var1 != "condition") |>
+    dplyr::filter(Var2 != "condition")
 
-  df.sub2 <- df |> filter(Var2 == "condition")
+  df.sub2 <- df |> dplyr::filter(Var2 == "condition")
 
   p <- ggplot(data=df.sub,aes(x=Var1, y = value)) +
     geom_boxplot() +
