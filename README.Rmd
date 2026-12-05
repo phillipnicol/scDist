@@ -64,14 +64,9 @@ out <- scDist(sim$Y, sim$meta.data, clusters = "clusters",
               design = ~ response + (1 | patient), method = "debias")
 ```
 
-The response is the current PC score (`y`), so `y ~ response + (1 | patient)`
-also works. Formulas support transformations, interactions, and random slopes.
-All predictors must be in `meta.data`. The first non-intercept fixed-effect
+In this case, the first non-intercept fixed-effect
 coefficient defines the distance and test; inspect
-`out$vals[["a"]]$coefficient` to see its name. For multi-level factors this uses
-one contrast, not a joint test. For transformed or interacting predictors, use
-`distGenes(out, cluster = "a", add_reference_group = FALSE)` to omit the default
-binary-group labels.
+`out$vals[["a"]]$coefficient` to see its name.
 
 The results data frame gives a summary of the estimated distance and uncertainty for each cell type 
 
