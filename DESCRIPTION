@@ -1,23 +1,29 @@
 Package: scDist
 Type: Package
 Title: Robust Identification of Perturbed Cell Types in Single-cell RNA-seq 
-Version: 1.1.5
-Date: 2025-11-10
+Version: 1.2.0
+Date: 2026-12-05
 Author: Phillip B. Nicol
 Maintainer: Phillip B. Nicol <philnicol740@gmail.com>
 Description: Identifies cell types that have transcriptional differences between two biological conditions while controlling for unwanted variability. See Nicol et al. (2023) <doi: 10.1101/2023.05.06.539326>.
-License: MIT
+License: MIT + file LICENSE
 Imports:
     lmerTest,
     irlba,
     ggplot2,
     ggpubr,
     ggraph,
+    igraph,
+    dplyr,
+    reshape2,
     Seurat,
     data.table,
     ggrepel (>= 0.9.6),
     lme4,
-    ashr
+    reformulas,
+    ashr,
+    stats,
+    utils
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3

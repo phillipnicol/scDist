@@ -1,3 +1,22 @@
+## Version 1.2.0 December 5, 2026
+
+* Accept a model formula via `scDist(design = ~ condition + (1 | patient))`.
+  The first non-intercept fixed-effect coefficient defines the distance and test;
+  its name is returned in `vals[[cluster]]$coefficient`. The argument is optional;
+  existing calls using `fixed.effects` and `random.effects` remain supported.
+* Add `method` to `scDist()`: `"EB_fdr"` preserves the original ASH estimator
+  (default), `"EB_shrink"` uses ASH's shrinkage settings, and `"debias"` reports
+  the variance-corrected distance with an approximate Wald interval.
+* Use a nonnegative positive-part variance estimate for the squared distance
+  (`D.var` and `D.se`). Unavailable debiased intervals return `NA` bounds with a warning.
+* Update `featureImportance()` to use the selected coefficient for custom models
+  and support ordinary linear models without random effects.
+* Add regression tests for estimator choices, formula designs, and interval
+  boundary cases. Update the README demo to show debiased estimates alongside
+  the true simulated distances.
+* Complete dependency and license declarations, document `featureImportance()`,
+  and correct the cell-count argument documentation for cell-type comparisons.
+
 ## Version 1.1.5 November 10, 2025
 
 This update completes the code for `condition_v_celltype_distance()` based on Issue #11. 

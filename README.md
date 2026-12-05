@@ -1,7 +1,7 @@
 scDist: Robust identification of perturbed cell types in single-cell
 RNA-seq data
 ================
-R package version 1.1.5
+R package version 1.2.0
 
 ## Overview
 
@@ -76,10 +76,35 @@ Now we apply scDist:
 ``` r
 out <- scDist(sim$Y,sim$meta.data,fixed.effects = "response",
               random.effects="patient",
-              clusters="clusters")
+              clusters="clusters",
+              method = "debias")
 ```
 
     ## ================================================================================
+
+The default, `method="EB_fdr"`, implements the empirical Bayes shrinkage
+of coefficients described in the manuscript. The alternative,
+`method="debias"`, provides a variance-corrected distance estimate.
+Exploratory simulations suggest that it can improve distance estimation
+in some settings with few biological replicates.
+
+Alternatively, specify the model directly with `design`, omitting
+`fixed.effects` and `random.effects`:
+
+``` r
+out <- scDist(sim$Y, sim$meta.data, clusters = "clusters",
+              design = ~ response + (1 | patient), method = "debias")
+```
+
+The response is the current PC score (`y`), so
+`y ~ response + (1 | patient)` also works. Formulas support
+transformations, interactions, and random slopes. All predictors must be
+in `meta.data`. The first non-intercept fixed-effect coefficient defines
+the distance and test; inspect `out$vals[["a"]]$coefficient` to see its
+name. For multi-level factors this uses one contrast, not a joint test.
+For transformed or interacting predictors, use
+`distGenes(out, cluster = "a", add_reference_group = FALSE)` to omit the
+default binary-group labels.
 
 The results data frame gives a summary of the estimated distance and
 uncertainty for each cell type
@@ -89,16 +114,16 @@ out$results
 ```
 
     ##       Dist. 95% CI (low) 95% CI (upper)        p.val
-    ## a 33.044137    32.281250       33.82516 0.0000099999
-    ## b 10.870614     8.007240       13.73925 0.0048399516
-    ## c  9.885715     5.217373       13.39083 0.4479655203
-    ## d 15.240428    13.991557       16.58055 0.0000099999
-    ## e 18.897089    18.201092       19.64802 0.0000099999
-    ## f  0.000000     0.000000        0.00000 0.9478205218
-    ## g 33.022750    32.519064       33.55178 0.0000099999
-    ## h 22.591648    21.749534       23.49203 0.0000099999
-    ## i 16.613041    15.731826       17.54432 0.0000099999
-    ## j 16.371930    15.131200       17.60823 0.0000099999
+    ## a 31.367945    29.435148       33.18837 0.0000099999
+    ## b  4.827215     0.000000       11.97972 0.0046799532
+    ## c  4.703484     0.000000       12.84414 0.4477855221
+    ## d 11.217252     3.748155       15.41444 0.0000099999
+    ## e 15.900259    12.137053       18.92956 0.0000099999
+    ## f  4.013181     0.000000       12.99349 0.9469405306
+    ## g 31.342881    29.515737       33.06922 0.0000099999
+    ## h 19.956883    16.810551       22.67068 0.0000099999
+    ## i 12.983513     7.714470       16.66224 0.0000099999
+    ## j 12.590011     6.613850       16.53099 0.0000099999
 
 The true distances are
 
@@ -112,10 +137,22 @@ sim$D.true
     ##         i         j 
     ## 13.349565 13.045934
 
-We can also plot the results
+We can also plot the estimates and intervals, with the true distances
+shown as blue diamonds:
 
 ``` r
-DistPlot(out)
+true_distances <- data.frame(
+  cell_type = names(sim$D.true),
+  dist = unname(sim$D.true)
+)
+
+DistPlot(out) +
+  ggplot2::geom_point(
+    data = true_distances,
+    mapping = ggplot2::aes(x = cell_type, y = dist),
+    inherit.aes = FALSE, color = "blue", shape = 18, size = 3
+  ) +
+  ggplot2::labs(caption = "Red circles: estimates; blue diamonds: true distances.")
 ```
 
 ![](README_files/figure-gfm/unnamed-chunk-6-1.png)<!-- -->

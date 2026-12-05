@@ -35,10 +35,10 @@ In a typical use case this would be the column containing patient ID.}
 
 \item{truncate}{Whether or not to round negative distances to 0.}
 
+\item{min.count.per.cell}{The minimum number of cells per cluster to perform the estimation.}
+
 \item{weights}{An optional vector of length equal to the number of genes specifying the weight
 to place on each gene in the distance estimate.}
-
-\item{min.counts.per.cell}{The minimum number of cells per cluster to perform the estimation.}
 }
 \value{
 A list with components
